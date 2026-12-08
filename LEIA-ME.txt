@@ -1,17 +1,20 @@
-Larp-Fall v1.0.4 | Windows x64
+Larp-Fall v1.0.5 | Windows x64
 
 Extraia todo o ZIP em uma pasta nova e abra apenas series-x.cmd.
 Ao migrar, rode series-x.cmd -InstallOnly e copie release\data da versao anterior.
 
-RDNA 1 (RX 5000): a DLL proxy vem no pacote. A conversao automatica
+O padrao e o motor Larp Enhanced 1.2.0 compilado para x64 portatil,
+no perfil Xbox Series X. RDNA 1 (RX 5000): a DLL proxy vem no pacote. A conversao automatica
 requer meshemu-conv.exe ABI v10/v11 e o dxcompiler.dll correspondente
-a versao Microsoft DXC 1.8.2502. Se voce ja tem a pasta tools validada
+a versao Microsoft DXC 1.8.2502. Ao apontar para o jogo, o launcher importa o conversor automaticamente se
+encontrar larp-enhanced-v1.2.0\Larp\bin\meshemu\tools dentro dessa pasta.
+Se voce ja tem a pasta tools validada
 em outra instalacao, importe os dois arquivos com:
 
   series-x.cmd -InstallOnly -MeshEmuFrom "D:\OutraInstalacao\bin\meshemu\tools"
 
 O launcher verifica os dois SHA-256, instala o par e cria corner.txt.
-O conversor GPL e obtido separadamente. O ZIP da v1.0.4 nao o inclui.
+O conversor GPL e obtido separadamente. O ZIP da v1.0.5 nao o inclui.
 Para verificar a instalacao sem abrir o jogo:
 
   series-x.cmd -CheckOnly -RequireMeshEmu -GameDir "D:\Jogos\Minha pasta"

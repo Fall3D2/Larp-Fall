@@ -21,7 +21,7 @@ $required = @(
 function Get-PortableHashes {
     $manifest = Join-Path $PSScriptRoot 'portable\SHA256SUMS.txt'
     if (-not (Test-Path -LiteralPath $manifest -PathType Leaf)) {
-        throw 'Falta a pasta portable. Extraia o ZIP inteiro da release v1.0.4.'
+        throw 'Falta a pasta portable. Extraia o ZIP inteiro da release v1.0.5.'
     }
     $hashes = @{}
     foreach ($line in Get-Content -LiteralPath $manifest) {
@@ -53,7 +53,7 @@ function Install-Core([hashtable]$Hashes) {
         throw 'Binarios portateis ausentes ou invalidos. Extraia novamente o ZIP da release.'
     }
     if (Test-Path -LiteralPath $release) {
-        throw 'Ja existe uma pasta release incompleta. Extraia a v1.0.4 em uma pasta nova.'
+        throw 'Ja existe uma pasta release incompleta. Extraia a v1.0.5 em uma pasta nova.'
     }
     $expected = '7D7FC12420317E2D10DA1C9EB35A8C1C26BBCE66A524D4CB1426084AB1DB27B1'
     $work = Join-Path $PSScriptRoot ('.setup-' + [guid]::NewGuid().ToString('N'))
@@ -187,9 +187,33 @@ try {
         Install-Core $hashes
     }
     if (-not (Test-PortableBinaries (Join-Path $release 'bin') $hashes)) {
-        throw 'A pasta release contem binarios de outra versao. Extraia a v1.0.4 em uma pasta nova.'
+        throw 'A pasta release contem binarios de outra versao. Extraia a v1.0.5 em uma pasta nova.'
     }
-    if ($MeshEmuFrom) { Import-MeshEmu $MeshEmuFrom }
+
+    if ($GameDir) {
+        $folder = Find-GameFolder $GameDir
+        if (-not $folder) { throw 'A pasta indicada precisa conter game_scarlett_master.exe.' }
+    } elseif (Test-Path -LiteralPath $config -PathType Leaf) {
+        $folder = Find-GameFolder (Get-Content -LiteralPath $config -TotalCount 1)
+    }
+    if (-not $folder -and -not $CheckOnly -and -not $InstallOnly) {
+        $folder = Find-GameFolder (Read-Host 'Informe a pasta que contem game_scarlett_master.exe')
+    }
+    if (-not $folder -and -not $InstallOnly) {
+        throw 'Selecione uma pasta valida usando series-x.cmd ou informe -GameDir.'
+    }
+
+    if (-not $CheckOnly) {
+        if ($MeshEmuFrom) {
+            Import-MeshEmu $MeshEmuFrom
+        } elseif ($folder -and -not (Test-Path -LiteralPath (Join-Path $meshTools 'meshemu-conv.exe'))) {
+            $enhancedTools = Join-Path $folder 'larp-enhanced-v1.2.0\Larp\bin\meshemu\tools'
+            if (Test-PortableBinaries $enhancedTools $verifiedMeshFiles) {
+                Write-Host 'Importando o MeshEmu do Larp Enhanced junto a pasta do jogo.'
+                Import-MeshEmu $enhancedTools
+            }
+        }
+    }
     if ($RequireMeshEmu -or (-not $InstallOnly -and (Test-Rdna1Only))) {
         if (-not (Test-PortableBinaries $meshTools $verifiedMeshFiles) -or
             -not (Test-Path -LiteralPath (Join-Path $meshRoot 'corner.txt') -PathType Leaf)) {
@@ -200,16 +224,6 @@ try {
         Write-Host "Core pronto em $release"
         exit 0
     }
-    if ($GameDir) {
-        $folder = Find-GameFolder $GameDir
-        if (-not $folder) { throw 'A pasta indicada precisa conter game_scarlett_master.exe.' }
-    } elseif (Test-Path -LiteralPath $config -PathType Leaf) {
-        $folder = Find-GameFolder (Get-Content -LiteralPath $config -TotalCount 1)
-    }
-    if (-not $folder -and -not $CheckOnly) {
-        $folder = Find-GameFolder (Read-Host 'Informe a pasta que contem game_scarlett_master.exe')
-    }
-    if (-not $folder) { throw 'Selecione uma pasta valida usando series-x.cmd ou informe -GameDir.' }
 
     if ($CheckOnly) {
         Write-Host "Pacote e pasta do jogo conferidos: $folder"
