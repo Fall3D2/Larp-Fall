@@ -4,6 +4,10 @@
 
 > **Aviso legal:** Este repositório **não contém arquivos, código proprietário ou assets de nenhum jogo**. Você deve fornecer seus próprios arquivos. O **Larp-Fall** não é afiliado nem endossado por nenhuma desenvolvedora ou publicadora.
 
+**[⬇ Baixar Larp-Fall v1.0.0 (ZIP pronto para rodar — Releases)](https://github.com/Fall3D2/Larp-Fall/releases/latest)**
+
+> **Atenção:** baixe os arquivos da aba **[Releases](https://github.com/Fall3D2/Larp-Fall/releases/latest)** (botão acima), **não** pelo botão verde `Code → Download ZIP` (que baixa apenas o código-fonte sem a pasta `release/` compilada).
+
 ---
 
 ## Destaques do Larp-Fall (Foco em RDNA 1 / 8 GB VRAM)
@@ -83,7 +87,10 @@ Enquanto builds padrão bloqueiam ou sofrem com tela escura, artefatos de geomet
 
 ### Instalação rápida (usando o pacote pronto)
 
-1. **Baixe e extraia** o arquivo `Larp-Fall-v1.0.0.zip` em uma **pasta nova e vazia** (por exemplo, `C:\Games\Larp-Fall\`).
+1. **Baixe e extraia** os pacotes da aba **[Releases](https://github.com/Fall3D2/Larp-Fall/releases/latest)** em uma **pasta nova e vazia** (por exemplo, `C:\Games\Larp-Fall\`):
+   - Extraia **`Larp-Fall-v1.0.0-Core.zip`** na pasta escolhida.
+   - Extraia **`Larp-Fall-v1.0.0-FSR3-Upscaler.zip`** e **`Larp-Fall-v1.0.0-FSR3-FrameGen.zip`** dentro de `release\bin\fsr\`.
+   - *(Opcional: `Larp-Fall-v1.0.0-Source.zip` contém todo o código-fonte Rust + MeshEmu C++ caso queira compilar.)*
    > Se estiver atualizando de outra versão do `larp`, **não** sobrescreva por cima: extraia em uma pasta nova e copie apenas sua pasta `data\` antiga (saves) e `cache\` (se quiser reaproveitar o cache).
 2. **Aponte a pasta do jogo:**
    - Dê duplo clique em **`release\configure.cmd`** e informe a pasta onde está o `game_scarlett_master.exe` (isso cria o arquivo `game-dir.txt`).
