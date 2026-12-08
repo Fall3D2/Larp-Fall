@@ -1,0 +1,134 @@
+param(
+    [string]$GameDir,
+    [string]$CoreZip,
+    [switch]$InstallOnly,
+    [switch]$SeriesS,
+    [switch]$CheckOnly
+)
+$ErrorActionPreference = 'Stop'
+Import-Module (Join-Path $PSHOME 'Modules\Microsoft.PowerShell.Utility\Microsoft.PowerShell.Utility.psd1')
+$release = Join-Path $PSScriptRoot 'release'
+$settings = Join-Path $release 'data\7952987A\settings.ini'
+$config = Join-Path $release 'game-dir.txt'
+$required = @(
+    'bin\larp.exe', 'bin\d3d12.dll', 'bin\D3D12\D3D12Core.dll',
+    'bin\SDL3.dll', 'bin\launch.ps1', 'options.ini',
+    'presets\rdna1-8gb\settings.ini'
+)
+
+function Install-Core {
+    if (Test-Path -LiteralPath $release) {
+        throw 'Ja existe uma pasta release incompleta. Extraia este launcher em uma pasta nova ou restaure o Core original.'
+    }
+    $expected = '7D7FC12420317E2D10DA1C9EB35A8C1C26BBCE66A524D4CB1426084AB1DB27B1'
+    $work = Join-Path $PSScriptRoot ('.setup-' + [guid]::NewGuid().ToString('N'))
+    [IO.Directory]::CreateDirectory($work) | Out-Null
+    try {
+        if (-not $CoreZip) {
+            $CoreZip = Join-Path $PSScriptRoot 'Larp-Fall-v1.0.0-Core.zip'
+            if (-not (Test-Path -LiteralPath $CoreZip -PathType Leaf)) {
+                $CoreZip = Join-Path $work 'core.zip'
+                Write-Host 'Baixando o Core v1.0.0 do GitHub...'
+                $ProgressPreference = 'SilentlyContinue'
+                Invoke-WebRequest -UseBasicParsing -Uri 'https://github.com/Fall3D2/Larp-Fall/releases/download/v1.0.0/Larp-Fall-v1.0.0-Core.zip' -OutFile $CoreZip
+            }
+        }
+        if ((Get-FileHash -LiteralPath $CoreZip -Algorithm SHA256).Hash -ne $expected) {
+            throw 'O SHA-256 do Core nao confere. Baixe novamente o ZIP original.'
+        }
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        $archive = [IO.Compression.ZipFile]::OpenRead((Resolve-Path -LiteralPath $CoreZip).ProviderPath)
+        try {
+            foreach ($entry in $archive.Entries) {
+                $name = $entry.FullName.Replace('\', '/')
+                if ($name -notmatch '^release/(?:bin/(?:[\w-]+\.dll|larp\.exe|(?:launch|configure)\.ps1|D3D12/[\w-]+\.dll|shader-replace/(?:[a-z0-9-]+/)*[0-9a-f]{16}\.(?:compute|pixel)\.(?:dxil|interface|views))|presets/rdna1-8gb/settings\.ini|(?:configure|series-[sx])\.cmd|(?:controls\.example|options)\.ini)$') {
+                    continue
+                }
+                $file = Join-Path $work $name
+                [IO.Directory]::CreateDirectory((Split-Path -Parent $file)) | Out-Null
+                [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $file, $false)
+            }
+        } finally {
+            $archive.Dispose()
+        }
+        $stagedRelease = Join-Path $work 'release'
+        foreach ($file in $required) {
+            if (-not (Test-Path -LiteralPath (Join-Path $stagedRelease $file) -PathType Leaf)) {
+                throw "Arquivo obrigatorio ausente no Core: $file"
+            }
+        }
+        [IO.Directory]::Move($stagedRelease, $release)
+    } finally {
+        [IO.Directory]::Delete($work, $true)
+    }
+}
+
+function Find-GameFolder([string]$Folder) {
+    if (-not $Folder) { return }
+    $item = Get-Item -LiteralPath $Folder.Trim().Trim('"') -ErrorAction SilentlyContinue
+    if ($item -is [IO.DirectoryInfo] -and
+        (Test-Path -LiteralPath (Join-Path $item.FullName 'game_scarlett_master.exe') -PathType Leaf)) {
+        return $item.FullName
+    }
+}
+try {
+    if ($InstallOnly -and $CheckOnly) { throw 'Use -InstallOnly ou -CheckOnly separadamente.' }
+    $missing = @($required | Where-Object {
+        -not (Test-Path -LiteralPath (Join-Path $release $_) -PathType Leaf)
+    })
+    if ($missing.Count) {
+        if ($CheckOnly) { throw ('Arquivos ausentes: ' + ($missing -join ', ')) }
+        Install-Core
+    }
+    if ($InstallOnly) {
+        Write-Host "Core pronto em $release"
+        exit 0
+    }
+    if ($GameDir) {
+        $folder = Find-GameFolder $GameDir
+        if (-not $folder) { throw 'A pasta indicada precisa conter game_scarlett_master.exe.' }
+    } elseif (Test-Path -LiteralPath $config -PathType Leaf) {
+        $folder = Find-GameFolder (Get-Content -LiteralPath $config -TotalCount 1)
+    }
+    if (-not $folder -and -not $CheckOnly) {
+        $folder = Find-GameFolder (Read-Host 'Informe a pasta que contem game_scarlett_master.exe')
+    }
+    if (-not $folder) { throw 'Selecione uma pasta valida usando Jogar.cmd ou informe -GameDir.' }
+
+    if ($CheckOnly) {
+        Write-Host "Pacote e pasta do jogo conferidos: $folder"
+        exit 0
+    }
+
+    $gameFolder = Join-Path $folder 'game_scarlett_master.exe'
+    if (-not (Test-Path -LiteralPath $settings -PathType Leaf)) {
+        [IO.Directory]::CreateDirectory((Split-Path -Parent $settings)) | Out-Null
+        $preset = [IO.File]::ReadAllText((Join-Path $release 'presets\rdna1-8gb\settings.ini'))
+        $fsr = Join-Path $release 'bin\fsr'
+        if (-not (Test-Path -LiteralPath (Join-Path $fsr 'amd_fidelityfx_upscaler_dx12.dll') -PathType Leaf) -or
+            -not (Test-Path -LiteralPath (Join-Path $fsr 'amd_fidelityfx_loader_dx12.dll') -PathType Leaf)) {
+            $preset = $preset -replace '(?m)^upscaler = fsr\b', 'upscaler = off'
+            $preset = $preset -replace '(?m)^frame_generation = 2x\b', 'frame_generation = off'
+        } elseif (-not (Test-Path -LiteralPath (Join-Path $fsr 'amd_fidelityfx_framegeneration_dx12.dll') -PathType Leaf)) {
+            $preset = $preset -replace '(?m)^frame_generation = 2x\b', 'frame_generation = off'
+        }
+        $stream = [IO.File]::Open($settings, [IO.FileMode]::CreateNew)
+        try {
+            $bytes = [Text.Encoding]::UTF8.GetBytes($preset)
+            $stream.Write($bytes, 0, $bytes.Length)
+        } finally {
+            $stream.Dispose()
+        }
+    }
+    Set-Content -LiteralPath $config -Value $folder -Encoding UTF8
+    if (-not (Test-Path -LiteralPath (Join-Path $release 'bin\meshemu\tools\meshemu-conv.exe') -PathType Leaf)) {
+        Write-Warning 'Conversor MeshEmu ausente. A conversao automatica pode ficar indisponivel em placas sem Mesh Shaders.'
+    }
+    Write-Host "Jogo: $gameFolder"
+    Write-Host ("Log: " + (Join-Path $release 'logs\play.log'))
+    & (Join-Path $release 'bin\launch.ps1') -SeriesS:$SeriesS
+    exit $LASTEXITCODE
+} catch {
+    Write-Host $_.Exception.Message -ForegroundColor Red
+    exit 1
+}

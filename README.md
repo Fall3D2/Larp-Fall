@@ -1,12 +1,15 @@
 # Larp-Fall
 
-**Larp-Fall** é um fork otimizado do **larp** (baseado na linha [iceboerg00/larp-amd](https://github.com/iceboerg00/larp-amd) e [larpcity/larp](https://github.com/larpcity/larp)), desenvolvido e calibrado especialmente para trazer **compatibilidade real, gráficos fotorrealistas sem artefatos e estabilidade em placas AMD RDNA 1 (série RX 5000 — como a RX 5700 / RX 5700 XT 8 GB)**, que oficialmente não são suportadas no `larp-amd` padrão por não possuírem *Mesh Shaders* nem *Ray Tracing* em hardware — funcionando também em placas **RDNA 2/3/4, NVIDIA e Intel**.
+**Larp-Fall** é um fork do **larp** (baseado na linha [iceboerg00/larp-amd](https://github.com/iceboerg00/larp-amd) e [larpcity/larp](https://github.com/larpcity/larp)), desenvolvido e calibrado especialmente para trazer **compatibilidade real, gráficos fotorrealistas sem artefatos e estabilidade em placas AMD RDNA 1 (série RX 5000 — como a RX 5700 / RX 5700 XT 8 GB)**, que oficialmente não são suportadas no `larp-amd` padrão por não possuírem *Mesh Shaders* nem *Ray Tracing* em hardware — funcionando também em placas **RDNA 2/3/4, NVIDIA e Intel**.
 
 > **Aviso legal:** Este repositório **não contém arquivos, código proprietário ou assets de nenhum jogo**. Você deve fornecer seus próprios arquivos. O **Larp-Fall** não é afiliado nem endossado por nenhuma desenvolvedora ou publicadora.
 
-**[⬇ Baixar Larp-Fall v1.0.0 (ZIP pronto para rodar — Releases)](https://github.com/Fall3D2/Larp-Fall/releases/latest)**
+**[Baixar Larp-Fall v1.0.1 para Windows](https://github.com/Fall3D2/Larp-Fall/releases/tag/v1.0.1)**
 
-> **Atenção:** baixe os arquivos da aba **[Releases](https://github.com/Fall3D2/Larp-Fall/releases/latest)** (botão acima), **não** pelo botão verde `Code → Download ZIP` (que baixa apenas o código-fonte sem a pasta `release/` compilada).
+Em **Assets**, escolha **Larp-Fall-v1.0.1-Launcher.zip**. Extraia o ZIP inteiro
+e abra **`Jogar.cmd`**. Na primeira execução, o launcher baixa o Core v1.0.0,
+confere o SHA-256 e pede a pasta do jogo. Os ZIPs **Source code** contêm o
+código do repositório e o Core é distribuído separadamente em Releases.
 
 ---
 
@@ -85,24 +88,25 @@ Enquanto builds padrão bloqueiam ou sofrem com tela escura, artefatos de geomet
 - **Arquivo de paginação do Windows (Pagefile)** em **"Tamanho gerenciado pelo sistema"** (o jogo precisa de pelo menos 11 GB de *commit* livre em PCs com 16 GB de RAM).
 - **Seus próprios arquivos do jogo** (pasta contendo `game_scarlett_master.exe`).
 
-### Instalação rápida (usando o pacote pronto)
+### Instalação rápida no Windows
 
-1. **Baixe e extraia** os pacotes da aba **[Releases](https://github.com/Fall3D2/Larp-Fall/releases/latest)** em uma **pasta nova e vazia** (por exemplo, `C:\Games\Larp-Fall\`):
-   - Extraia **`Larp-Fall-v1.0.0-Core.zip`** na pasta escolhida.
-   - Extraia **`Larp-Fall-v1.0.0-FSR3-Upscaler.zip`** e **`Larp-Fall-v1.0.0-FSR3-FrameGen.zip`** dentro de `release\bin\fsr\`.
-   - *(Opcional: `Larp-Fall-v1.0.0-Source.zip` contém todo o código-fonte Rust + MeshEmu C++ caso queira compilar.)*
-   > Se estiver atualizando de outra versão do `larp`, **não** sobrescreva por cima: extraia em uma pasta nova e copie apenas sua pasta `data\` antiga (saves) e `cache\` (se quiser reaproveitar o cache).
-2. **Aponte a pasta do jogo:**
-   - Dê duplo clique em **`release\configure.cmd`** e informe a pasta onde está o `game_scarlett_master.exe` (isso cria o arquivo `game-dir.txt`).
-3. **Aplique o preset RDNA 1 (8 GB) recomendado:**
-   - Copie o arquivo `release\presets\rdna1-8gb\settings.ini` para `release\data\7952987A\settings.ini` (crie a pasta se ainda não existir).
-4. **(Opcional para RDNA 1 / RX 5000):**
-   - Certifique-se de que a pasta `release\bin\meshemu\` contém os conversores do MeshEmu (`meshemu-conv.exe`, `corner.txt`, `prepass-bias.txt`).
-5. **Inicie o jogo:**
-   - Execute **`release\series-x.cmd`** (perfil completo calibrado) ou **`release\series-s.cmd`** (se quiser ainda menos uso de VRAM).
+1. Baixe **Larp-Fall-v1.0.1-Launcher.zip** em [Releases](https://github.com/Fall3D2/Larp-Fall/releases/tag/v1.0.1).
+2. Extraia os arquivos em uma pasta gravável e abra **`Jogar.cmd`** na raiz.
+3. Aponte para a pasta que já contém `game_scarlett_master.exe`. O launcher
+   guarda o caminho e aplica o preset só quando ainda não há um `settings.ini`.
+4. Abra **`Jogar.cmd`** nas próximas partidas. O log fica em
+   `release/logs/play.log`. Para usar o perfil Series S, execute `Jogar.cmd -SeriesS`.
 
-> **Primeira inicialização:** na primeira vez que abrir, o `larp` traduz e compila os shaders para a sua placa de vídeo. Isso leva de **10 a 25 minutos** (o painel no topo mostra o progresso; não está travado). Nas vezes seguintes, o jogo abre em cerca de **1 minuto**.
+Se já tiver baixado o Core, deixe **Larp-Fall-v1.0.0-Core.zip** ao lado de
+`Jogar.cmd` para reaproveitá-lo. `Jogar.cmd -InstallOnly` prepara o Core.
+`Jogar.cmd -CheckOnly` confere uma instalação existente sem iniciar o jogo.
 
+Os complementos FSR continuam disponíveis na [v1.0.0](https://github.com/Fall3D2/Larp-Fall/releases/tag/v1.0.0).
+Para usá-los, extraia os dois ZIPs em `release/bin/fsr/`; em uma instalação já
+configurada, ajuste a escala e a geração de quadros no menu F10. O Core inclui
+a DLL proxy do MeshEmu. A conversão automática em RDNA 1 pode exigir um
+conversor compatível em `release/bin/meshemu/tools/`, distribuído separadamente
+do launcher. A v1.0.1 mantém o motor anterior e atualiza o fluxo de instalação.
 ### Atalhos dentro do jogo
 - **`F10`**: abre o menu gráfico ao vivo (permite alternar FSR entre `balanced` e `performance`, ligar/desligar Frame Generation `2x`, ajustar nitidez e exposição em tempo real).
 - **`F9`**: exibe o painel de FPS, tempo de CPU/GPU e uso de VRAM.
