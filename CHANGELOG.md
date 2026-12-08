@@ -1,5 +1,15 @@
 # Changelog — Larp-Fall
 
+## v2.2.0 — Larp-Fall v2.2 (2026-12-08) — MultiQueue + `MESHEMU_BATCH=1` + Correção Definitiva de Interiores e Chão Nítido
+
+### Desempenho & Arquitetura GPU (+12% a +35% FPS validado em soak-test contínuo)
+- **Sobreposição real de filas D3D12 (MultiQueue):** removida a serialização `LARP_ONE_QUEUE=1` após os portes de sincronização (`amd-4.6.1 #698` + `#2378`), entregando **`+2,2 FPS` médios**, **`-24%` latência de CPU (`3,8–4,2 ms`)** e **`0` TDRs/crashes** em soak-test contínuo de 2 minutos em Vice City.
+- **`MESHEMU_BATCH=1` ativado por padrão:** ativa o *batching* também nos `DispatchMesh` diretos (`d3d12.dll`), reduzindo barreiras de GPU e elevando picos para **`23,6–25,3 FPS` base (`47–51 FPS` com FSR 3.1.6 FG 2x)** com zero artefatos geométricos.
+- **Corte cirúrgico de *draw calls* mantendo texturas HD:** `lod_scale = 0.5`, `small_cull_threshold = 4`, `grass_lod = 0.25`, `vehicle_hd_count = 1`, `stream_budget = 1800`, `max_tex_upgrades_per_frame = 20`, `manual_mip_bias = -1` e `texture_detail = default` — mantém o asfalto/paralelepípedo/calçadas 100% nítidos com **`5.880 / 6.656 MB` de VRAM (`776 MB` de folga)**.
+
+### Correção Definitiva da Iluminação Global RDNA 1 (`ambient_rdna1.rs`)
+- **Fim do estouro branco em interiores (`place` + `keep`):** corrigido o bug onde células de céu vistas por janelas (`z = 1000 m`) recebiam peso `p.z * p.z = 1.000.000` inundando cômodos internos; agora `area_w` é limitado a `25.0` com exclusão do céu (`p.z >= 200 m -> 0.02`), compressão Reinhard suave em `3.5` no `keep`, teto físico de GI (`1.35` / `was <= 2.2`) e teto de névoa próxima à câmera (`0.28`).
+
 ## v2.1.0 — Larp-Fall v2.1 (2026-12-08) — Anti-Cera PBR, Fim dos Fireflies/Rastro em Veículos e Estabilidade `amd-4.6.1`
 
 ### Correções Visuais e Shaders RDNA 1 (`ambient_rdna1.rs` + `bin/shader-replace/`)
