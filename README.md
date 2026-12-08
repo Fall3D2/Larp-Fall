@@ -4,11 +4,11 @@
 
 > **Aviso legal:** Este repositório **não contém arquivos, código proprietário ou assets de nenhum jogo**. Você deve fornecer seus próprios arquivos. O **Larp-Fall** não é afiliado nem endossado por nenhuma desenvolvedora ou publicadora.
 
-**[Baixar Larp-Fall v1.0.2 para Windows x64](https://github.com/Fall3D2/Larp-Fall/releases/tag/v1.0.2)**
+**[Baixar Larp-Fall v1.0.3 para Windows x64](https://github.com/Fall3D2/Larp-Fall/releases/tag/v1.0.3)**
 
-Em **Assets**, escolha **Larp-Fall-v1.0.2-Windows-x64.zip**. Extraia o ZIP inteiro e abra **`Jogar.cmd`**. O launcher instala `larp.exe` e `d3d12.dll` recompilados para uma base x64 comum a processadores Intel e AMD. Na primeira execução, ele baixa e valida os componentes de suporte da v1.0.0.
+Em **Assets**, escolha **Larp-Fall-v1.0.3-Windows-x64.zip**. Extraia o ZIP inteiro e abra **`Jogar.cmd`**. O launcher instala `larp.exe` e `d3d12.dll` recompilados para uma base x64 comum a processadores Intel e AMD. Na primeira execução, ele baixa e valida os componentes de suporte da v1.0.0.
 
-A v1.0.2 remove o requisito de AVX2 imposto pela compilação anterior dos binários do fork. A compatibilidade do jogo, dos drivers e dos complementos continua sujeita aos requisitos de cada componente.
+A v1.0.3 adiciona a importação do conversor MeshEmu. Ela usa os binários da v1.0.2, recompilados para evitar a dependência global de AVX2. A compatibilidade do jogo, dos drivers e dos complementos continua sujeita aos requisitos de cada componente.
 
 ---
 
@@ -89,7 +89,7 @@ Enquanto builds padrão bloqueiam ou sofrem com tela escura, artefatos de geomet
 
 ### Instalação rápida no Windows
 
-1. Baixe **Larp-Fall-v1.0.2-Windows-x64.zip** em [Releases](https://github.com/Fall3D2/Larp-Fall/releases/tag/v1.0.2).
+1. Baixe **Larp-Fall-v1.0.3-Windows-x64.zip** em [Releases](https://github.com/Fall3D2/Larp-Fall/releases/tag/v1.0.3).
 2. Extraia os arquivos em uma pasta gravável e abra **`Jogar.cmd`** na raiz.
 3. Aponte para a pasta que já contém `game_scarlett_master.exe`. O launcher
    guarda o caminho e aplica o preset só quando ainda não há um `settings.ini`.
@@ -102,10 +102,27 @@ Se já tiver baixado o Core, deixe **Larp-Fall-v1.0.0-Core.zip** ao lado de
 
 Os complementos FSR continuam disponíveis na [v1.0.0](https://github.com/Fall3D2/Larp-Fall/releases/tag/v1.0.0).
 Para usá-los, extraia os dois ZIPs em `release/bin/fsr/`; em uma instalação já
-configurada, ajuste a escala e a geração de quadros no menu F10. O Core inclui
-a DLL proxy do MeshEmu. A conversão automática em RDNA 1 pode exigir um
-conversor compatível em `release/bin/meshemu/tools/`, distribuído separadamente
-do launcher. A v1.0.2 mantém os ajustes do motor anterior e recompila os dois binários para x64 portátil. Ao migrar, extraia a v1.0.2 em uma pasta nova, rode `Jogar.cmd -InstallOnly` e copie a pasta `release/data/` da instalação anterior antes de iniciar o jogo.
+configurada, ajuste a escala e a geração de quadros no menu F10. Para atualizar uma instalação v1.0.2, feche o jogo e extraia a v1.0.3 sobre a mesma pasta.
+
+#### Ativar o conversor em RDNA 1
+
+A DLL proxy vem no pacote. Se já tiver o conversor v10/v11 em outra instalação,
+importe a pasta que contém `meshemu-conv.exe` e `dxcompiler.dll` com:
+
+```cmd
+Jogar.cmd -InstallOnly -MeshEmuFrom "D:\OutraInstalacao\bin\meshemu\tools"
+```
+
+A importação verifica os dois SHA-256 e cria o marcador `corner.txt`.
+O conversor é um componente separado do ZIP. Use `-CheckOnly -RequireMeshEmu`
+para verificar a instalação sem abrir o jogo. Quando o Windows identifica uma
+única GPU PCI Radeon RX 5000, o launcher faz essa checagem antes de abrir o jogo.
+Em sistemas com várias GPUs, passe `-RequireMeshEmu` explicitamente.
+
+Para diagnosticar tela preta, confira `release/logs/play.log`,
+`release/bin/meshemu/meshemu.log` e `release/bin/meshemu/convert.log`.
+
+
 ### Atalhos dentro do jogo
 - **`F10`**: abre o menu gráfico ao vivo (permite alternar FSR entre `balanced` e `performance`, ligar/desligar Frame Generation `2x`, ajustar nitidez e exposição em tempo real).
 - **`F9`**: exibe o painel de FPS, tempo de CPU/GPU e uso de VRAM.

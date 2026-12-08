@@ -1,19 +1,29 @@
-Larp-Fall v1.0.2 | Windows x64
+Larp-Fall v1.0.3 | Windows x64
 
-1. Extraia este ZIP inteiro em uma pasta nova e gravavel.
-2. Abra Jogar.cmd. O launcher baixa os componentes de suporte da v1.0.0,
-   confere o SHA-256 e instala os binarios x64 portateis deste pacote.
-3. Informe a pasta que contem game_scarlett_master.exe.
-4. Nas partidas seguintes, abra Jogar.cmd.
+Extraia o ZIP inteiro e abra Jogar.cmd. A v1.0.3 usa os binarios x64
+da v1.0.2. Para atualizar uma instalacao v1.0.2, extraia sobre a mesma
+pasta com o jogo fechado, mantendo release\data e o cache.
 
-Para migrar seu perfil, prepare a pasta nova com Jogar.cmd -InstallOnly
-e copie a pasta release\data da instalacao anterior antes de iniciar o jogo.
-O log fica em release\logs\play.log.
-Use Jogar.cmd -SeriesS para o perfil Series S, ou -CheckOnly para conferir
-uma instalacao existente sem abrir o jogo.
-Os complementos FSR e o conversor externo do MeshEmu sao separados.
+RDNA 1 (RX 5000): a DLL proxy vem no pacote. A conversao automatica
+requer meshemu-conv.exe ABI v10/v11 e o dxcompiler.dll correspondente
+a versao Microsoft DXC 1.8.2502. Se voce ja tem a pasta tools validada
+em outra instalacao, importe os dois arquivos com:
 
-Esta versao compila o larp.exe para x86-64 e a d3d12.dll com a base SSE2
-do MSVC x64. O caminho Rust que detecta AVX2 continua disponivel.
-O codigo correspondente esta no asset Larp-Fall-v1.0.2-Source.zip:
+  Jogar.cmd -InstallOnly -MeshEmuFrom "D:\OutraInstalacao\bin\meshemu\tools"
+
+O launcher verifica os dois SHA-256, instala o par e cria corner.txt.
+O conversor GPL e obtido separadamente. O ZIP da v1.0.3 nao o inclui.
+Para verificar a instalacao sem abrir o jogo:
+
+  Jogar.cmd -CheckOnly -RequireMeshEmu -GameDir "D:\Jogos\Minha pasta"
+
+A checagem e automatica quando o Windows identifica uma unica GPU PCI
+Radeon RX 5000. Em sistemas com varias GPUs, use -RequireMeshEmu.
+
+Logs da instalacao:
+  release\logs\play.log
+  release\bin\meshemu\meshemu.log
+  release\bin\meshemu\convert.log
+
+Fonte dos binarios x64 reaproveitados:
 https://github.com/Fall3D2/Larp-Fall/releases/tag/v1.0.2

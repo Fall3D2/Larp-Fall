@@ -6,7 +6,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
 $output = [IO.Directory]::CreateDirectory($ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputDirectory)).FullName
-$zip = Join-Path $output 'Larp-Fall-v1.0.2-Windows-x64.zip'
+$zip = Join-Path $output 'Larp-Fall-v1.0.3-Windows-x64.zip'
 $larp = (Resolve-Path -LiteralPath $LarpExe).ProviderPath
 $mesh = (Resolve-Path -LiteralPath $MeshEmuDll).ProviderPath
 $hashes = @(

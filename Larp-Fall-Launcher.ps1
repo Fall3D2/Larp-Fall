@@ -2,6 +2,8 @@ param(
     [string]$GameDir,
     [string]$CoreZip,
     [switch]$InstallOnly,
+    [string]$MeshEmuFrom,
+    [switch]$RequireMeshEmu,
     [switch]$SeriesS,
     [switch]$CheckOnly
 )
@@ -19,7 +21,7 @@ $required = @(
 function Get-PortableHashes {
     $manifest = Join-Path $PSScriptRoot 'portable\SHA256SUMS.txt'
     if (-not (Test-Path -LiteralPath $manifest -PathType Leaf)) {
-        throw 'Falta a pasta portable. Extraia o ZIP inteiro da release v1.0.2.'
+        throw 'Falta a pasta portable. Extraia o ZIP inteiro da release v1.0.3.'
     }
     $hashes = @{}
     foreach ($line in Get-Content -LiteralPath $manifest) {
@@ -51,7 +53,7 @@ function Install-Core([hashtable]$Hashes) {
         throw 'Binarios portateis ausentes ou invalidos. Extraia novamente o ZIP da release.'
     }
     if (Test-Path -LiteralPath $release) {
-        throw 'Ja existe uma pasta release incompleta. Extraia a v1.0.2 em uma pasta nova.'
+        throw 'Ja existe uma pasta release incompleta. Extraia a v1.0.3 em uma pasta nova.'
     }
     $expected = '7D7FC12420317E2D10DA1C9EB35A8C1C26BBCE66A524D4CB1426084AB1DB27B1'
     $work = Join-Path $PSScriptRoot ('.setup-' + [guid]::NewGuid().ToString('N'))
@@ -100,6 +102,71 @@ function Install-Core([hashtable]$Hashes) {
     }
 }
 
+$meshRoot = Join-Path $release 'bin\meshemu'
+$meshTools = Join-Path $meshRoot 'tools'
+$verifiedMeshFiles = @{
+    'meshemu-conv.exe' = 'BCB6E1289C85CBDDB318A1842BFEBD495371D4080D1674DDA25FF95FD150BE8C'
+    'dxcompiler.dll'   = 'F79943B02F73B621421B58A569FD6EE120D0023FB6BFA23844ECAD6B00D6A295'
+}
+
+function Import-MeshEmu([string]$Source) {
+    $folder = (Resolve-Path -LiteralPath $Source -ErrorAction Stop).ProviderPath
+    if (-not (Test-Path -LiteralPath $folder -PathType Container)) {
+        throw '-MeshEmuFrom deve apontar para a pasta tools do MeshEmu.'
+    }
+
+    # Validate the pair before installing anything. An interrupted import can be retried.
+    if (-not (Test-PortableBinaries $folder $verifiedMeshFiles)) {
+        throw 'Conversor ou DXC incompativel. Aponte para tools da versao MeshEmu ABI v10/v11 validada.'
+    }
+    foreach ($name in $verifiedMeshFiles.Keys) {
+        $destination = Join-Path $meshTools $name
+        if ((Test-Path -LiteralPath $destination) -and
+            (Get-FileHash -LiteralPath $destination).Hash -ne $verifiedMeshFiles[$name]) {
+            throw "Ja existe um $name diferente em $meshTools. Preserve-o em outra pasta antes de importar."
+        }
+    }
+
+    [IO.Directory]::CreateDirectory($meshTools) | Out-Null
+    foreach ($name in $verifiedMeshFiles.Keys) {
+        $destination = Join-Path $meshTools $name
+        if (Test-Path -LiteralPath $destination) { continue }
+        $temporary = Join-Path $meshTools ('.import-' + [guid]::NewGuid().ToString('N'))
+        try {
+            [IO.File]::Copy((Join-Path $folder $name), $temporary, $false)
+            if ((Get-FileHash -LiteralPath $temporary).Hash -ne $verifiedMeshFiles[$name]) {
+                throw "O arquivo $name mudou durante a importacao."
+            }
+            [IO.File]::Move($temporary, $destination)
+        } finally {
+            [IO.File]::Delete($temporary)
+        }
+    }
+    # Keep the existing proxy settings and any attribution files shipped with the tools.
+    foreach ($name in 'meshemu-conv-licenses.txt', 'dxc-licenses') {
+        $notice = Join-Path $folder $name
+        if ((Test-Path -LiteralPath $notice) -and -not (Test-Path -LiteralPath (Join-Path $meshTools $name))) {
+            Copy-Item -LiteralPath $notice -Destination $meshTools -Recurse
+        }
+    }
+    $corner = Join-Path $meshRoot 'corner.txt'
+    if (-not (Test-Path -LiteralPath $corner)) {
+        [IO.File]::Open($corner, [IO.FileMode]::CreateNew).Dispose()
+    }
+    Write-Host "MeshEmu ABI v10/v11 importado em $meshTools"
+}
+
+function Test-Rdna1Only {
+    try {
+        $physical = @(Get-CimInstance Win32_VideoController | Where-Object { $_.PNPDeviceID -like 'PCI\*' })
+        return $physical.Count -eq 1 -and
+            $physical[0].PNPDeviceID -like 'PCI\VEN_1002*' -and
+            $physical[0].Name -match '\bRX\s*5[34567]\d{2}\b'
+    } catch {
+        return $false
+    }
+}
+
 function Find-GameFolder([string]$Folder) {
     if (-not $Folder) { return }
     $item = Get-Item -LiteralPath $Folder.Trim().Trim('"') -ErrorAction SilentlyContinue
@@ -110,6 +177,7 @@ function Find-GameFolder([string]$Folder) {
 }
 try {
     if ($InstallOnly -and $CheckOnly) { throw 'Use -InstallOnly ou -CheckOnly separadamente.' }
+    if ($CheckOnly -and $MeshEmuFrom) { throw 'Use -InstallOnly -MeshEmuFrom para importar. -CheckOnly so verifica.' }
     $hashes = Get-PortableHashes
     $missing = @($required | Where-Object {
         -not (Test-Path -LiteralPath (Join-Path $release $_) -PathType Leaf)
@@ -119,7 +187,14 @@ try {
         Install-Core $hashes
     }
     if (-not (Test-PortableBinaries (Join-Path $release 'bin') $hashes)) {
-        throw 'A pasta release contem binarios de outra versao. Extraia a v1.0.2 em uma pasta nova.'
+        throw 'A pasta release contem binarios de outra versao. Extraia a v1.0.3 em uma pasta nova.'
+    }
+    if ($MeshEmuFrom) { Import-MeshEmu $MeshEmuFrom }
+    if ($RequireMeshEmu -or (-not $InstallOnly -and (Test-Rdna1Only))) {
+        if (-not (Test-PortableBinaries $meshTools $verifiedMeshFiles) -or
+            -not (Test-Path -LiteralPath (Join-Path $meshRoot 'corner.txt') -PathType Leaf)) {
+            throw 'MeshEmu v10/v11 ausente ou incompleto. Use Jogar.cmd -InstallOnly -MeshEmuFrom "CAMINHO\meshemu\tools". Veja LEIA-ME.txt.'
+        }
     }
     if ($InstallOnly) {
         Write-Host "Core pronto em $release"
@@ -162,9 +237,6 @@ try {
         }
     }
     Set-Content -LiteralPath $config -Value $folder -Encoding UTF8
-    if (-not (Test-Path -LiteralPath (Join-Path $release 'bin\meshemu\tools\meshemu-conv.exe') -PathType Leaf)) {
-        Write-Warning 'Conversor MeshEmu ausente. A conversao automatica pode ficar indisponivel em placas sem Mesh Shaders.'
-    }
     Write-Host "Jogo: $gameFolder"
     Write-Host ("Log: " + (Join-Path $release 'logs\play.log'))
     & (Join-Path $release 'bin\launch.ps1') -SeriesS:$SeriesS
