@@ -4,12 +4,11 @@
 
 > **Aviso legal:** Este repositório **não contém arquivos, código proprietário ou assets de nenhum jogo**. Você deve fornecer seus próprios arquivos. O **Larp-Fall** não é afiliado nem endossado por nenhuma desenvolvedora ou publicadora.
 
-**[Baixar Larp-Fall v1.0.1 para Windows](https://github.com/Fall3D2/Larp-Fall/releases/tag/v1.0.1)**
+**[Baixar Larp-Fall v1.0.2 para Windows x64](https://github.com/Fall3D2/Larp-Fall/releases/tag/v1.0.2)**
 
-Em **Assets**, escolha **Larp-Fall-v1.0.1-Launcher.zip**. Extraia o ZIP inteiro
-e abra **`Jogar.cmd`**. Na primeira execução, o launcher baixa o Core v1.0.0,
-confere o SHA-256 e pede a pasta do jogo. Os ZIPs **Source code** contêm o
-código do repositório e o Core é distribuído separadamente em Releases.
+Em **Assets**, escolha **Larp-Fall-v1.0.2-Windows-x64.zip**. Extraia o ZIP inteiro e abra **`Jogar.cmd`**. O launcher instala `larp.exe` e `d3d12.dll` recompilados para uma base x64 comum a processadores Intel e AMD. Na primeira execução, ele baixa e valida os componentes de suporte da v1.0.0.
+
+A v1.0.2 remove o requisito de AVX2 imposto pela compilação anterior dos binários do fork. A compatibilidade do jogo, dos drivers e dos complementos continua sujeita aos requisitos de cada componente.
 
 ---
 
@@ -90,7 +89,7 @@ Enquanto builds padrão bloqueiam ou sofrem com tela escura, artefatos de geomet
 
 ### Instalação rápida no Windows
 
-1. Baixe **Larp-Fall-v1.0.1-Launcher.zip** em [Releases](https://github.com/Fall3D2/Larp-Fall/releases/tag/v1.0.1).
+1. Baixe **Larp-Fall-v1.0.2-Windows-x64.zip** em [Releases](https://github.com/Fall3D2/Larp-Fall/releases/tag/v1.0.2).
 2. Extraia os arquivos em uma pasta gravável e abra **`Jogar.cmd`** na raiz.
 3. Aponte para a pasta que já contém `game_scarlett_master.exe`. O launcher
    guarda o caminho e aplica o preset só quando ainda não há um `settings.ini`.
@@ -106,7 +105,7 @@ Para usá-los, extraia os dois ZIPs em `release/bin/fsr/`; em uma instalação j
 configurada, ajuste a escala e a geração de quadros no menu F10. O Core inclui
 a DLL proxy do MeshEmu. A conversão automática em RDNA 1 pode exigir um
 conversor compatível em `release/bin/meshemu/tools/`, distribuído separadamente
-do launcher. A v1.0.1 mantém o motor anterior e atualiza o fluxo de instalação.
+do launcher. A v1.0.2 mantém os ajustes do motor anterior e recompila os dois binários para x64 portátil. Ao migrar, extraia a v1.0.2 em uma pasta nova, rode `Jogar.cmd -InstallOnly` e copie a pasta `release/data/` da instalação anterior antes de iniciar o jogo.
 ### Atalhos dentro do jogo
 - **`F10`**: abre o menu gráfico ao vivo (permite alternar FSR entre `balanced` e `performance`, ligar/desligar Frame Generation `2x`, ajustar nitidez e exposição em tempo real).
 - **`F9`**: exibe o painel de FPS, tempo de CPU/GPU e uso de VRAM.
@@ -155,24 +154,13 @@ do launcher. A v1.0.1 mantém o motor anterior e atualiza o fluxo de instalaçã
 
 ---
 
-## Compilando a partir do Código-Fonte
+## Compilando os binários da release
 
-Requisitos: **Windows 10/11 x64**, **Rust** (toolchain `nightly`/estável), **Visual Studio 2022 C++ Build Tools (MSVC + ml64)** e **Windows SDK**.
+1. Baixe e extraia **Larp-Fall-v1.0.2-Source.zip** dos [assets da release](https://github.com/Fall3D2/Larp-Fall/releases/tag/v1.0.2). Esse ZIP contém as fontes exatas do motor e do MeshEmu distribuídos nesta versão.
+2. Abra um **x64 Native Tools Command Prompt for Visual Studio** com MSVC, Windows SDK e Rust via `rustup`. Execute **`Build-Portable.cmd`** na pasta extraída.
+3. Os binários ficam em `source/larp-fall/target/x86_64-pc-windows-msvc/release/larp.exe` e `source/meshemu/d3d12.dll`. Use `Package-Launcher.ps1 -LarpExe <exe> -MeshEmuDll <dll>` a partir deste repositório para montar o ZIP do launcher.
 
-### 1. Compilar `larp.exe` (Rust — otimizado para Zen 4 / AVX2)
-```powershell
-cd source\larp-fall
-$env:RUSTFLAGS = "-C target-cpu=native"
-cargo build --release --bin larp
-copy target\release\larp.exe ..\..\release\bin\larp.exe
-```
-
-### 2. Compilar `d3d12.dll` (MeshEmu C++ — AVX2 + LTCG)
-```cmd
-cd source\meshemu
-build.cmd
-copy d3d12.dll ..\..\release\bin\d3d12.dll
-```
+O Rust usa `target-cpu=x86-64`. Os caminhos SIMD que detectam AVX2 em tempo de execução continuam ativos. A DLL usa a base SSE2 do MSVC x64.
 
 ---
 

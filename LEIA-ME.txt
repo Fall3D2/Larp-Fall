@@ -1,22 +1,19 @@
-Larp-Fall v1.0.1 | Launcher para Windows x64
+Larp-Fall v1.0.2 | Windows x64
 
-1. Extraia todo o ZIP em uma pasta gravavel.
-2. Abra Jogar.cmd. Na primeira vez, o launcher baixa e confere o Core v1.0.0.
-3. Informe a pasta que contem game_scarlett_master.exe, obtido separadamente.
+1. Extraia este ZIP inteiro em uma pasta nova e gravavel.
+2. Abra Jogar.cmd. O launcher baixa os componentes de suporte da v1.0.0,
+   confere o SHA-256 e instala os binarios x64 portateis deste pacote.
+3. Informe a pasta que contem game_scarlett_master.exe.
 4. Nas partidas seguintes, abra Jogar.cmd.
 
-O launcher aplica o preset na primeira vez e preserva settings.ini quando ja existe.
-Se os complementos FSR estiverem ausentes, a primeira configuracao usa os recursos
-do jogo e desativa o Frame Generation.
-Os dados e o cache ficam em release. O log fica em release\logs\play.log.
+Para migrar seu perfil, prepare a pasta nova com Jogar.cmd -InstallOnly
+e copie a pasta release\data da instalacao anterior antes de iniciar o jogo.
+O log fica em release\logs\play.log.
+Use Jogar.cmd -SeriesS para o perfil Series S, ou -CheckOnly para conferir
+uma instalacao existente sem abrir o jogo.
+Os complementos FSR e o conversor externo do MeshEmu sao separados.
 
-Opcoes:
-  Jogar.cmd -SeriesS
-  Jogar.cmd -InstallOnly
-  Jogar.cmd -InstallOnly -CoreZip "D:\Downloads\Larp-Fall-v1.0.0-Core.zip"
-  Jogar.cmd -GameDir "D:\Jogos\Minha pasta" -CheckOnly
-
-A v1.0.1 atualiza o launcher e reaproveita o motor da v1.0.0.
-O conversor externo do MeshEmu e os complementos FSR sao separados.
-O historico e o codigo correspondente ao motor estao na release v1.0.0:
-https://github.com/Fall3D2/Larp-Fall/releases/tag/v1.0.0
+Esta versao compila o larp.exe para x86-64 e a d3d12.dll com a base SSE2
+do MSVC x64. O caminho Rust que detecta AVX2 continua disponivel.
+O codigo correspondente esta no asset Larp-Fall-v1.0.2-Source.zip:
+https://github.com/Fall3D2/Larp-Fall/releases/tag/v1.0.2

@@ -16,9 +16,42 @@ $required = @(
     'presets\rdna1-8gb\settings.ini'
 )
 
-function Install-Core {
+function Get-PortableHashes {
+    $manifest = Join-Path $PSScriptRoot 'portable\SHA256SUMS.txt'
+    if (-not (Test-Path -LiteralPath $manifest -PathType Leaf)) {
+        throw 'Falta a pasta portable. Extraia o ZIP inteiro da release v1.0.2.'
+    }
+    $hashes = @{}
+    foreach ($line in Get-Content -LiteralPath $manifest) {
+        if ($line -notmatch '^([a-f0-9]{64})  (larp\.exe|d3d12\.dll)$' -or $hashes.ContainsKey($Matches[2])) {
+            throw 'Manifesto SHA-256 invalido. Extraia novamente o ZIP da release.'
+        }
+        $hashes[$Matches[2]] = $Matches[1]
+    }
+    if ($hashes.Count -ne 2) {
+        throw 'Manifesto incompleto. Extraia novamente o ZIP da release.'
+    }
+    return $hashes
+}
+
+function Test-PortableBinaries([string]$Folder, [hashtable]$Hashes) {
+    foreach ($name in $Hashes.Keys) {
+        $file = Join-Path $Folder $name
+        if (-not (Test-Path -LiteralPath $file -PathType Leaf) -or
+            (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $Hashes[$name]) {
+            return $false
+        }
+    }
+    return $true
+}
+
+function Install-Core([hashtable]$Hashes) {
+    $portable = Join-Path $PSScriptRoot 'portable'
+    if (-not (Test-PortableBinaries $portable $Hashes)) {
+        throw 'Binarios portateis ausentes ou invalidos. Extraia novamente o ZIP da release.'
+    }
     if (Test-Path -LiteralPath $release) {
-        throw 'Ja existe uma pasta release incompleta. Extraia este launcher em uma pasta nova ou restaure o Core original.'
+        throw 'Ja existe uma pasta release incompleta. Extraia a v1.0.2 em uma pasta nova.'
     }
     $expected = '7D7FC12420317E2D10DA1C9EB35A8C1C26BBCE66A524D4CB1426084AB1DB27B1'
     $work = Join-Path $PSScriptRoot ('.setup-' + [guid]::NewGuid().ToString('N'))
@@ -41,7 +74,7 @@ function Install-Core {
         try {
             foreach ($entry in $archive.Entries) {
                 $name = $entry.FullName.Replace('\', '/')
-                if ($name -notmatch '^release/(?:bin/(?:[\w-]+\.dll|larp\.exe|(?:launch|configure)\.ps1|D3D12/[\w-]+\.dll|shader-replace/(?:[a-z0-9-]+/)*[0-9a-f]{16}\.(?:compute|pixel)\.(?:dxil|interface|views))|presets/rdna1-8gb/settings\.ini|(?:configure|series-[sx])\.cmd|(?:controls\.example|options)\.ini)$') {
+                if ($name -notmatch '^release/(?:bin/(?:(?!d3d12\.dll$)[\w-]+\.dll|(?:launch|configure)\.ps1|D3D12/[\w-]+\.dll|shader-replace/(?:[a-z0-9-]+/)*[0-9a-f]{16}\.(?:compute|pixel)\.(?:dxil|interface|views))|presets/rdna1-8gb/settings\.ini|(?:configure|series-[sx])\.cmd|(?:controls\.example|options)\.ini)$') {
                     continue
                 }
                 $file = Join-Path $work $name
@@ -52,6 +85,10 @@ function Install-Core {
             $archive.Dispose()
         }
         $stagedRelease = Join-Path $work 'release'
+        $bin = Join-Path $stagedRelease 'bin'
+        foreach ($name in $Hashes.Keys) {
+            Copy-Item -LiteralPath (Join-Path $portable $name) -Destination (Join-Path $bin $name)
+        }
         foreach ($file in $required) {
             if (-not (Test-Path -LiteralPath (Join-Path $stagedRelease $file) -PathType Leaf)) {
                 throw "Arquivo obrigatorio ausente no Core: $file"
@@ -73,12 +110,16 @@ function Find-GameFolder([string]$Folder) {
 }
 try {
     if ($InstallOnly -and $CheckOnly) { throw 'Use -InstallOnly ou -CheckOnly separadamente.' }
+    $hashes = Get-PortableHashes
     $missing = @($required | Where-Object {
         -not (Test-Path -LiteralPath (Join-Path $release $_) -PathType Leaf)
     })
     if ($missing.Count) {
         if ($CheckOnly) { throw ('Arquivos ausentes: ' + ($missing -join ', ')) }
-        Install-Core
+        Install-Core $hashes
+    }
+    if (-not (Test-PortableBinaries (Join-Path $release 'bin') $hashes)) {
+        throw 'A pasta release contem binarios de outra versao. Extraia a v1.0.2 em uma pasta nova.'
     }
     if ($InstallOnly) {
         Write-Host "Core pronto em $release"
