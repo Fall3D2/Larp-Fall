@@ -1,5 +1,21 @@
 # Changelog — Larp-Fall
 
+## v2.1.0 — Larp-Fall v2.1 (2026-12-08) — Anti-Cera PBR, Fim dos Fireflies/Rastro em Veículos e Estabilidade `amd-4.6.1`
+
+### Correções Visuais e Shaders RDNA 1 (`ambient_rdna1.rs` + `bin/shader-replace/`)
+- **Restauração dos 5 shaders especializados de RDNA 1:** restauradas as versões dedicadas de RDNA 1 (`002e93a6cc2aa355`, `07c93bfb77fecebb`, `0e64f14fae060d04`, `96ccb14ef981fd85`, `dbdbf36298727135`) em `bin\shader-replace\`.
+- **Fim da névoa branca leitosa em interiores (`clear_air`):** limita o *inscattering* próximo à câmera ao menor valor entre sala e cena local (`min(room_luma, local_luma)` com atenuação `far * far`) + sanitização de `NaN/Inf`.
+- **Fim dos pontinhos brancos ("neve"/fireflies) e piso estourado (`raise`):** sanitização explícita de `NaN/Inf` vindos de passes RT ausentes, teto `most` reduzido de `4.0` → `2.2`, piso de sombra de `0.035` → `0.012` (contraste profundo sem aspecto cinza/cera) e **Depth Crease AO** aplicado após o blend final.
+- **Fim do rastro pontilhado atrás de veículos em movimento (`raise`):** filtro suave de salto de profundidade (`depth_jump`) + *bias* refinado e `LARP_RDNA1_AMBIENT_SHADE = '0.85,0.35'`, eliminando o halo escuro em volta do para-choque ao dirigir.
+
+### Estabilidade & VRAM (`iceboerg00/larp-amd` `amd-4.6.1`)
+- **Reserva atômica de VRAM (`crates/larp-gpu/src/cardmem.rs`, PR #727):** elimina a corrida entre threads que estourava o orçamento de VRAM (`6,9 / 6,7 GB`) causando travamentos de 5s e despejo de texturas do asfalto.
+- **Sincronização de *tile mappings* de geometria (`crates/larp-gpu/src/sparse.rs` + `host.rs`, issue #698):** ordena a fila gráfica atrás da fila de cópia antes de mapear e desmapear buffers de geometria — previne *GPU page faults* e *Device Removed (`0x887A0005`)* em placas AMD.
+
+### Novo Preset PBR Anti-Cera (`release/presets/rdna1-8gb/settings.ini` + `options.ini`)
+- **`1920x1080` Fullscreen + FSR 3.1.6 Quality (`sharpening 0.2`, `mip_bias -0.5`) + Frame Generation 2x + Anti-Lag 2**.
+- **`texture_detail = default`**, `SSRO = 2`, `SSS = medium`, `reflection_quality = medium`, `water_reflection_ssr = on`, `lighting_quality = high`, `directional_shadow_quality = medium`, `shadow_soft_shadows = medium`, `directional_screen_space_shadow_quality = 1`, `world_height_shadow_quality = 1`, `POM/decals = high`, `lod_scale = 0.75`, `small_cull_threshold = 2`, `stream_budget = 2000`, `LARP_KEPT_MIPS_MB = 128`.
+
 ## v2.0.0 — Larp-Fall v2 (2026-12-08) — Universal Intel + AMD, MeshEmu Embutido, Launcher 1-Clique e Portes `v1.2.6-rc.2`
 
 ### Compatibilidade Universal & Correções Críticas de Instalação
