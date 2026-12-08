@@ -4,11 +4,11 @@
 
 > **Aviso legal:** Este repositório **não contém arquivos, código proprietário ou assets de nenhum jogo**. Você deve fornecer seus próprios arquivos. O **Larp-Fall** não é afiliado nem endossado por nenhuma desenvolvedora ou publicadora.
 
-**[Baixar Larp-Fall v1.0.3 para Windows x64](https://github.com/Fall3D2/Larp-Fall/releases/tag/v1.0.3)**
+**[Baixar Larp-Fall v1.0.4 para Windows x64](https://github.com/Fall3D2/Larp-Fall/releases/tag/v1.0.4)**
 
-Em **Assets**, escolha **Larp-Fall-v1.0.3-Windows-x64.zip**. Extraia o ZIP inteiro e abra **`Jogar.cmd`**. O launcher instala `larp.exe` e `d3d12.dll` recompilados para uma base x64 comum a processadores Intel e AMD. Na primeira execução, ele baixa e valida os componentes de suporte da v1.0.0.
+Em **Assets**, escolha **Larp-Fall-v1.0.4-Windows-x64.zip**. Extraia o ZIP inteiro e abra **`series-x.cmd`**. O launcher instala `larp.exe` e `d3d12.dll` recompilados para uma base x64 comum a processadores Intel e AMD. Na primeira execução, ele baixa e valida os componentes de suporte da v1.0.0.
 
-A v1.0.3 adiciona a importação do conversor MeshEmu. Ela usa os binários da v1.0.2, recompilados para evitar a dependência global de AVX2. A compatibilidade do jogo, dos drivers e dos complementos continua sujeita aos requisitos de cada componente.
+A v1.0.4 usa um único inicializador, em perfil Xbox Series X, e inclui a importação do conversor MeshEmu. Ela usa os binários da v1.0.2, recompilados para evitar a dependência global de AVX2. A compatibilidade do jogo, dos drivers e dos complementos continua sujeita aos requisitos de cada componente.
 
 ---
 
@@ -89,20 +89,20 @@ Enquanto builds padrão bloqueiam ou sofrem com tela escura, artefatos de geomet
 
 ### Instalação rápida no Windows
 
-1. Baixe **Larp-Fall-v1.0.3-Windows-x64.zip** em [Releases](https://github.com/Fall3D2/Larp-Fall/releases/tag/v1.0.3).
-2. Extraia os arquivos em uma pasta gravável e abra **`Jogar.cmd`** na raiz.
+1. Baixe **Larp-Fall-v1.0.4-Windows-x64.zip** em [Releases](https://github.com/Fall3D2/Larp-Fall/releases/tag/v1.0.4).
+2. Extraia os arquivos em uma pasta gravável e abra **`series-x.cmd`** na raiz.
 3. Aponte para a pasta que já contém `game_scarlett_master.exe`. O launcher
    guarda o caminho e aplica o preset só quando ainda não há um `settings.ini`.
-4. Abra **`Jogar.cmd`** nas próximas partidas. O log fica em
-   `release/logs/play.log`. Para usar o perfil Series S, execute `Jogar.cmd -SeriesS`.
+4. Abra **`series-x.cmd`** nas próximas partidas. O log fica em
+   `release/logs/play.log`. O launcher usa o perfil Xbox Series X.cmd -SeriesS`.
 
 Se já tiver baixado o Core, deixe **Larp-Fall-v1.0.0-Core.zip** ao lado de
-`Jogar.cmd` para reaproveitá-lo. `Jogar.cmd -InstallOnly` prepara o Core.
-`Jogar.cmd -CheckOnly` confere uma instalação existente sem iniciar o jogo.
+`series-x.cmd` para reaproveitá-lo. `series-x.cmd -InstallOnly` prepara o Core.
+`series-x.cmd -CheckOnly` confere uma instalação existente sem iniciar o jogo.
 
 Os complementos FSR continuam disponíveis na [v1.0.0](https://github.com/Fall3D2/Larp-Fall/releases/tag/v1.0.0).
 Para usá-los, extraia os dois ZIPs em `release/bin/fsr/`; em uma instalação já
-configurada, ajuste a escala e a geração de quadros no menu F10. Para atualizar uma instalação v1.0.2, feche o jogo e extraia a v1.0.3 sobre a mesma pasta.
+configurada, ajuste a escala e a geração de quadros no menu F10. Para migrar de uma versão anterior, extraia a v1.0.4 em uma pasta nova. Rode series-x.cmd -InstallOnly e copie apenas release/data/ da instalação anterior.
 
 #### Ativar o conversor em RDNA 1
 
@@ -110,7 +110,7 @@ A DLL proxy vem no pacote. Se já tiver o conversor v10/v11 em outra instalaçã
 importe a pasta que contém `meshemu-conv.exe` e `dxcompiler.dll` com:
 
 ```cmd
-Jogar.cmd -InstallOnly -MeshEmuFrom "D:\OutraInstalacao\bin\meshemu\tools"
+series-x.cmd -InstallOnly -MeshEmuFrom "D:\OutraInstalacao\bin\meshemu\tools"
 ```
 
 A importação verifica os dois SHA-256 e cria o marcador `corner.txt`.

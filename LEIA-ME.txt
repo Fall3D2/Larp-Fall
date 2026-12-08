@@ -1,21 +1,20 @@
-Larp-Fall v1.0.3 | Windows x64
+Larp-Fall v1.0.4 | Windows x64
 
-Extraia o ZIP inteiro e abra Jogar.cmd. A v1.0.3 usa os binarios x64
-da v1.0.2. Para atualizar uma instalacao v1.0.2, extraia sobre a mesma
-pasta com o jogo fechado, mantendo release\data e o cache.
+Extraia todo o ZIP em uma pasta nova e abra apenas series-x.cmd.
+Ao migrar, rode series-x.cmd -InstallOnly e copie release\data da versao anterior.
 
 RDNA 1 (RX 5000): a DLL proxy vem no pacote. A conversao automatica
 requer meshemu-conv.exe ABI v10/v11 e o dxcompiler.dll correspondente
 a versao Microsoft DXC 1.8.2502. Se voce ja tem a pasta tools validada
 em outra instalacao, importe os dois arquivos com:
 
-  Jogar.cmd -InstallOnly -MeshEmuFrom "D:\OutraInstalacao\bin\meshemu\tools"
+  series-x.cmd -InstallOnly -MeshEmuFrom "D:\OutraInstalacao\bin\meshemu\tools"
 
 O launcher verifica os dois SHA-256, instala o par e cria corner.txt.
-O conversor GPL e obtido separadamente. O ZIP da v1.0.3 nao o inclui.
+O conversor GPL e obtido separadamente. O ZIP da v1.0.4 nao o inclui.
 Para verificar a instalacao sem abrir o jogo:
 
-  Jogar.cmd -CheckOnly -RequireMeshEmu -GameDir "D:\Jogos\Minha pasta"
+  series-x.cmd -CheckOnly -RequireMeshEmu -GameDir "D:\Jogos\Minha pasta"
 
 A checagem e automatica quando o Windows identifica uma unica GPU PCI
 Radeon RX 5000. Em sistemas com varias GPUs, use -RequireMeshEmu.

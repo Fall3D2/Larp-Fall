@@ -4,7 +4,7 @@ param(
     [switch]$InstallOnly,
     [string]$MeshEmuFrom,
     [switch]$RequireMeshEmu,
-    [switch]$SeriesS,
+    [switch]$Intro,
     [switch]$CheckOnly
 )
 $ErrorActionPreference = 'Stop'
@@ -21,7 +21,7 @@ $required = @(
 function Get-PortableHashes {
     $manifest = Join-Path $PSScriptRoot 'portable\SHA256SUMS.txt'
     if (-not (Test-Path -LiteralPath $manifest -PathType Leaf)) {
-        throw 'Falta a pasta portable. Extraia o ZIP inteiro da release v1.0.3.'
+        throw 'Falta a pasta portable. Extraia o ZIP inteiro da release v1.0.4.'
     }
     $hashes = @{}
     foreach ($line in Get-Content -LiteralPath $manifest) {
@@ -53,7 +53,7 @@ function Install-Core([hashtable]$Hashes) {
         throw 'Binarios portateis ausentes ou invalidos. Extraia novamente o ZIP da release.'
     }
     if (Test-Path -LiteralPath $release) {
-        throw 'Ja existe uma pasta release incompleta. Extraia a v1.0.3 em uma pasta nova.'
+        throw 'Ja existe uma pasta release incompleta. Extraia a v1.0.4 em uma pasta nova.'
     }
     $expected = '7D7FC12420317E2D10DA1C9EB35A8C1C26BBCE66A524D4CB1426084AB1DB27B1'
     $work = Join-Path $PSScriptRoot ('.setup-' + [guid]::NewGuid().ToString('N'))
@@ -76,7 +76,7 @@ function Install-Core([hashtable]$Hashes) {
         try {
             foreach ($entry in $archive.Entries) {
                 $name = $entry.FullName.Replace('\', '/')
-                if ($name -notmatch '^release/(?:bin/(?:(?!d3d12\.dll$)[\w-]+\.dll|(?:launch|configure)\.ps1|D3D12/[\w-]+\.dll|shader-replace/(?:[a-z0-9-]+/)*[0-9a-f]{16}\.(?:compute|pixel)\.(?:dxil|interface|views))|presets/rdna1-8gb/settings\.ini|(?:configure|series-[sx])\.cmd|(?:controls\.example|options)\.ini)$') {
+                if ($name -notmatch '^release/(?:bin/(?:(?!d3d12\.dll$)[\w-]+\.dll|(?:launch|configure)\.ps1|D3D12/[\w-]+\.dll|shader-replace/(?:[a-z0-9-]+/)*[0-9a-f]{16}\.(?:compute|pixel)\.(?:dxil|interface|views))|presets/rdna1-8gb/settings\.ini|(?:controls\.example|options)\.ini)$') {
                     continue
                 }
                 $file = Join-Path $work $name
@@ -187,13 +187,13 @@ try {
         Install-Core $hashes
     }
     if (-not (Test-PortableBinaries (Join-Path $release 'bin') $hashes)) {
-        throw 'A pasta release contem binarios de outra versao. Extraia a v1.0.3 em uma pasta nova.'
+        throw 'A pasta release contem binarios de outra versao. Extraia a v1.0.4 em uma pasta nova.'
     }
     if ($MeshEmuFrom) { Import-MeshEmu $MeshEmuFrom }
     if ($RequireMeshEmu -or (-not $InstallOnly -and (Test-Rdna1Only))) {
         if (-not (Test-PortableBinaries $meshTools $verifiedMeshFiles) -or
             -not (Test-Path -LiteralPath (Join-Path $meshRoot 'corner.txt') -PathType Leaf)) {
-            throw 'MeshEmu v10/v11 ausente ou incompleto. Use Jogar.cmd -InstallOnly -MeshEmuFrom "CAMINHO\meshemu\tools". Veja LEIA-ME.txt.'
+            throw 'MeshEmu v10/v11 ausente ou incompleto. Use series-x.cmd -InstallOnly -MeshEmuFrom "CAMINHO\meshemu\tools". Veja LEIA-ME.txt.'
         }
     }
     if ($InstallOnly) {
@@ -209,7 +209,7 @@ try {
     if (-not $folder -and -not $CheckOnly) {
         $folder = Find-GameFolder (Read-Host 'Informe a pasta que contem game_scarlett_master.exe')
     }
-    if (-not $folder) { throw 'Selecione uma pasta valida usando Jogar.cmd ou informe -GameDir.' }
+    if (-not $folder) { throw 'Selecione uma pasta valida usando series-x.cmd ou informe -GameDir.' }
 
     if ($CheckOnly) {
         Write-Host "Pacote e pasta do jogo conferidos: $folder"
@@ -239,7 +239,7 @@ try {
     Set-Content -LiteralPath $config -Value $folder -Encoding UTF8
     Write-Host "Jogo: $gameFolder"
     Write-Host ("Log: " + (Join-Path $release 'logs\play.log'))
-    & (Join-Path $release 'bin\launch.ps1') -SeriesS:$SeriesS
+    & (Join-Path $release 'bin\launch.ps1') -Intro:$Intro
     exit $LASTEXITCODE
 } catch {
     Write-Host $_.Exception.Message -ForegroundColor Red
