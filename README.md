@@ -1,5 +1,7 @@
 # Larp-Fall v3.0 — Pre-RDNA 2 / Legacy GPU Edition (C++20 Core + MeshEmu)
 
+**Português** · [English](README.en.md) · [Русский](README.ru.md)
+
 > **O único projeto open-source do mundo estável, fotorrealista e altamente otimizado para GPUs antigas SEM Mesh Shaders e SEM Ray Tracing (DXR) em hardware** — **AMD RX 5000 (RDNA 1 / RX 5700 XT)**, **Vega / Polaris (GCN)** e **NVIDIA GTX 10-Series (Pascal)** com **4–8 GB VRAM** e **16 GB RAM**, com compatibilidade universal **Intel + AMD (`x86-64-v3`)**.
 
 > **Aviso legal:** Este repositório **não contém arquivos, código proprietário ou assets de nenhum jogo**. Você deve fornecer seus próprios arquivos (`game_scarlett_master.exe`). O **Larp-Fall** não é afiliado nem endossado por nenhuma desenvolvedora ou publicadora.
